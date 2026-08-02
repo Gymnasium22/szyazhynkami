@@ -6,6 +6,7 @@ import {
   TileLayer,
   Marker,
   Popup,
+  Polygon,
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
@@ -22,6 +23,10 @@ import {
   BELARUS_VIEW_BOUNDS,
   BELARUS_MAX_BOUNDS,
 } from "@/data/places";
+import {
+  BELARUS_BORDER_RING,
+  MASK_OUTER_RING,
+} from "@/data/belarusBorder";
 import { BASEMAPS, type BasemapId } from "@/lib/mapBasemaps";
 import { useLang } from "@/i18n/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -190,7 +195,7 @@ export default function BelarusMap({
   return (
     <div className="relative h-[min(72vh,680px)] w-full overflow-hidden rounded-2xl border border-forest-200 shadow-inner sm:h-[680px]">
       <MapContainer
-        key="belarus-map-v6"
+        key="belarus-map-v8"
         center={BELARUS_CENTER}
         zoom={BELARUS_ZOOM}
         className="h-full w-full z-0 map-no-flags"
@@ -206,6 +211,34 @@ export default function BelarusMap({
           attribution={config.attribution}
           url={config.url}
           maxZoom={config.maxZoom}
+          {...(config.subdomains
+            ? { subdomains: config.subdomains.split("") }
+            : {})}
+        />
+        {/*
+          Маска: снаружи контура Беларуси — сплошная заливка.
+          Скрывает подписи соседей, в т.ч. Украину / Ukraine.
+          positions: [внешний кольцо, отверстие = Беларусь]
+        */}
+        <Polygon
+          positions={[MASK_OUTER_RING, BELARUS_BORDER_RING]}
+          pathOptions={{
+            stroke: false,
+            fillColor: basemap === "satellite" ? "#0a2816" : "#e8eee9",
+            fillOpacity: basemap === "satellite" ? 0.92 : 1,
+            interactive: false,
+          }}
+        />
+        <Polygon
+          positions={BELARUS_BORDER_RING}
+          pathOptions={{
+            stroke: true,
+            color: basemap === "satellite" ? "#86efac" : "#14532d",
+            weight: 2,
+            opacity: 0.9,
+            fill: false,
+            interactive: false,
+          }}
         />
         <MapOverviewController />
         <MapApiBridge onReady={handleMapReady} />
