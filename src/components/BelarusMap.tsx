@@ -195,7 +195,7 @@ export default function BelarusMap({
   return (
     <div className="relative h-[min(72vh,680px)] w-full overflow-hidden rounded-2xl border border-forest-200 shadow-inner sm:h-[680px]">
       <MapContainer
-        key="belarus-map-v8"
+        key="belarus-map-v9"
         center={BELARUS_CENTER}
         zoom={BELARUS_ZOOM}
         className="h-full w-full z-0 map-no-flags"
@@ -217,8 +217,7 @@ export default function BelarusMap({
         />
         {/*
           Маска: снаружи контура Беларуси — сплошная заливка.
-          Скрывает подписи соседей, в т.ч. Украину / Ukraine.
-          positions: [внешний кольцо, отверстие = Беларусь]
+          positions: [внешнее кольцо, отверстие = точный контур BY]
         */}
         <Polygon
           positions={[MASK_OUTER_RING, BELARUS_BORDER_RING]}
@@ -229,15 +228,31 @@ export default function BelarusMap({
             interactive: false,
           }}
         />
+        {/* Аккуратная обводка государственной границы */}
         <Polygon
           positions={BELARUS_BORDER_RING}
           pathOptions={{
             stroke: true,
-            color: basemap === "satellite" ? "#86efac" : "#14532d",
-            weight: 2,
-            opacity: 0.9,
+            color: basemap === "satellite" ? "#bbf7d0" : "#ffffff",
+            weight: 5,
+            opacity: basemap === "satellite" ? 0.35 : 0.9,
             fill: false,
             interactive: false,
+            lineJoin: "round",
+            lineCap: "round",
+          }}
+        />
+        <Polygon
+          positions={BELARUS_BORDER_RING}
+          pathOptions={{
+            stroke: true,
+            color: basemap === "satellite" ? "#4ade80" : "#14532d",
+            weight: 2.25,
+            opacity: 0.95,
+            fill: false,
+            interactive: false,
+            lineJoin: "round",
+            lineCap: "round",
           }}
         />
         <MapOverviewController />

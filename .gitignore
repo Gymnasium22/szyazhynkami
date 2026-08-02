@@ -29,6 +29,8 @@ map-*.jpg
 
 # local tooling
 .chrome-shot/
+src/data/belarus.geojson
+src/data/by2.json
 
 # debug
 npm-debug.log*
